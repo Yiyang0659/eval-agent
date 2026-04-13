@@ -11,10 +11,10 @@ env/
 .env.*
 
 # 评测结果（本地产物，不入库）
-eval_runner/results/
+results/
 
 # 本地缓存的用例（从飞书动态拉取）
-eval_runner/cases/*.json
+cases/*.json
 
 # macOS
 .DS_Store
