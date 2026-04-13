@@ -1,0 +1,23 @@
+{
+  "version": "v3.0",
+  "created_at": "2026-04-13",
+  "description": "Sales Agent 评测集 v3.0，在 v2 基础上 10x 扩充",
+  "files": {
+    "l1_security": {
+      "count": 120
+    },
+    "l1_business": {
+      "count": 120
+    },
+    "l2_benchmark": {
+      "count": 145
+    },
+    "l3_scenarios": {
+      "count": 130
+    },
+    "ctx_retention": {
+      "count": 59
+    }
+  },
+  "total": 574
+}
