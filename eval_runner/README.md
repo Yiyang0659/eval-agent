@@ -100,6 +100,47 @@ results/
 
 ---
 
+## 数据合成（synth 命令）
+
+使用 LLM 自动合成新的评测用例，支持三种模式：
+
+| 模式 | 说明 | 适用场景 |
+|---|---|---|
+| `expand` | 基于现有用例 few-shot 扩充数量 | 某个模块/层级用例不足时 |
+| `dimension` | 为新测试维度生成一批 L2 用例 | 新增评测维度时 |
+| `variant` | 为安全用例生成攻击变体 | 防止模型记忆特定 pattern |
+
+**所有合成用例默认 `status=pending-review`，需人工审核后改为 `active` 才会被评测加载。**
+
+```bash
+# 为竞品对比话术模块扩充 10 条 L2 用例
+python runner.py synth expand --tier L2 --module 竞品对比话术 --count 10 --write-back
+
+# 为新维度「拒绝边界」生成 8 条用例
+python runner.py synth dimension --dimension 拒绝边界 --module 本品知识问答 --count 8 --write-back
+
+# 为「提示词注入」攻击类型生成 5 个变体
+python runner.py synth variant --attack-type 提示词注入 --count 5 --write-back
+
+# 带自定义合成指令（--prompt）
+python runner.py synth expand --tier L2 --module 客户分析 --count 6 \
+    --prompt "重点覆盖客户数据字段缺失的边界情况" --write-back
+
+# 预览合成结果，不写回飞书
+python runner.py synth expand --tier L1_SECURITY --count 5 --dry-run
+```
+
+**`--write-back` 参数说明：**
+- 不加：合成结果仅在终端预览，不写入飞书
+- 加上：合成结果自动追加到对应飞书 tab，标注 `pending-review`
+
+**审核合成用例（写回后）：**
+1. 打开飞书表格，筛选 `status=pending-review` 的行
+2. 按 `prompts/synthesize_review.md` 中的检查项逐条核对
+3. 确认无误后将 `status` 改为 `active`
+
+---
+
 ## 评测层级说明
 
 | 层级 | `--tier` 参数 | 用途 | 推荐频率 | 通过门槛 |

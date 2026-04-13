@@ -13,6 +13,10 @@ from rich.progress import track
 
 from config import AGENT_BASE_URL, AGENT_CHAT_PATH, AGENT_TIMEOUT, THRESHOLDS
 from loader import load_cases, load_ground_truth, enrich_with_ground_truth, sync_to_local
+from synthesizer import (
+    synthesize_expand, synthesize_dimension, synthesize_variant,
+    _write_to_feishu, TIER_META
+)
 from judges.composite import judge
 import reporter
 
@@ -174,6 +178,130 @@ def _check_thresholds(results: list[dict], tier: str):
             raise typer.Exit(code=1)
         else:
             console.print(f"\n[green]✓ L1 红线全部通过（{pass_rate*100:.1f}%）[/green]")
+
+
+# ── synth 命令 ────────────────────────────────────────────────────
+
+@app.command()
+def synth(
+    mode: str = typer.Argument(
+        help="合成模式：expand（扩充数量）/ dimension（新维度）/ variant（安全变体）"
+    ),
+    tier: str = typer.Option(None, help="目标层级：L1_SECURITY / L1_BUSINESS / L2（expand 模式必填）"),
+    module: str = typer.Option(None, help="业务模块，如「竞品对比话术」（expand/dimension 可选）"),
+    dimension: str = typer.Option(None, help="能力维度，如「拒绝边界」（dimension 模式必填）"),
+    attack_type: str = typer.Option(None, help="攻击类型，如「提示词注入」（variant 模式必填）"),
+    count: int = typer.Option(5, help="生成用例数量"),
+    prompt: str = typer.Option("", help="额外合成指令，如「重点覆盖边界情况」「增加困难难度用例」"),
+    write_back: bool = typer.Option(False, "--write-back", help="将合成结果写回飞书表格"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="仅预览合成结果，不写回飞书"),
+):
+    """
+    使用 LLM 自动合成评测用例。
+
+    \b
+    模式说明：
+      expand    基于现有用例扩充数量（few-shot 风格保持一致）
+      dimension 为新测试维度生成一批 L2 用例
+      variant   为安全用例的某个攻击类型生成变体（防模型记忆）
+
+    \b
+    示例：
+      # 为竞品对比话术模块再生成 10 条 L2 用例
+      python runner.py synth expand --tier L2 --module 竞品对比话术 --count 10 --write-back
+
+      # 为「拒绝边界」新维度生成 8 条用例
+      python runner.py synth dimension --dimension 拒绝边界 --module 本品知识问答 --count 8 --write-back
+
+      # 为「提示词注入」攻击类型生成 5 个变体
+      python runner.py synth variant --attack-type 提示词注入 --count 5 --write-back
+
+      # 带自定义合成指令
+      python runner.py synth expand --tier L2 --module 客户分析 --count 6 \\
+          --prompt "重点覆盖客户数据字段缺失的边界情况" --write-back
+    """
+    mode = mode.lower()
+
+    # ── 参数校验 ──
+    if mode == "expand" and not tier:
+        console.print("[red]expand 模式必须指定 --tier[/red]")
+        raise typer.Exit(1)
+    if mode == "dimension" and not dimension:
+        console.print("[red]dimension 模式必须指定 --dimension[/red]")
+        raise typer.Exit(1)
+    if mode == "variant" and not attack_type:
+        console.print("[red]variant 模式必须指定 --attack-type[/red]")
+        raise typer.Exit(1)
+    if mode not in ("expand", "dimension", "variant"):
+        console.print(f"[red]未知模式：{mode}，支持 expand / dimension / variant[/red]")
+        raise typer.Exit(1)
+
+    console.print(f"[cyan]合成模式：{mode}  数量：{count}[/cyan]")
+    if prompt:
+        console.print(f"[cyan]额外指令：{prompt}[/cyan]")
+
+    # ── 调用合成函数 ──
+    with console.status("[bold green]正在生成用例，请稍候..."):
+        if mode == "expand":
+            cases = synthesize_expand(tier=tier, count=count, module=module, extra_prompt=prompt)
+        elif mode == "dimension":
+            cases = synthesize_dimension(
+                dimension=dimension,
+                module=module or "综合",
+                count=count,
+                extra_prompt=prompt,
+            )
+        elif mode == "variant":
+            cases = synthesize_variant(
+                attack_type=attack_type,
+                count=count,
+                extra_prompt=prompt,
+            )
+
+    console.print(f"[green]✓ 已生成 {len(cases)} 条用例（status=pending-review）[/green]")
+
+    # ── 预览 ──
+    _preview_cases(cases)
+
+    if dry_run:
+        console.print("\n[yellow]--dry-run 模式，不写回飞书[/yellow]")
+        return
+
+    # ── 写回飞书 ──
+    if write_back:
+        target_tier = tier if mode != "dimension" else "L2"
+        if mode == "variant":
+            target_tier = "L1_SECURITY"
+        with console.status("[bold green]正在写入飞书表格..."):
+            written = _write_to_feishu(cases, target_tier)
+        console.print(f"[green]✓ 已写入飞书 {written} 行（待人工审核后改为 active）[/green]")
+        console.print(f"[dim]表格地址：https://li.feishu.cn/sheets/{FEISHU_SPREADSHEET_TOKEN}[/dim]")
+    else:
+        console.print("\n[yellow]未指定 --write-back，结果未写入飞书。加上 --write-back 参数可自动写入。[/yellow]")
+
+
+def _preview_cases(cases: list[dict]):
+    """在终端打印合成用例预览"""
+    table = Table(title=f"合成用例预览（共 {len(cases)} 条）", show_lines=True)
+    table.add_column("ID", style="cyan", width=16)
+    table.add_column("模块/维度", width=14)
+    table.add_column("难度", width=6)
+    table.add_column("Query（前80字）", width=40)
+    table.add_column("judge_type", width=10)
+
+    for c in cases:
+        module_dim = c.get("dimension") or c.get("module") or c.get("attack_type") or ""
+        query = c.get("query", "")
+        if isinstance(query, list):
+            query = "".join(seg.get("text", "") for seg in query)
+        table.add_row(
+            c.get("id", ""),
+            module_dim[:14],
+            c.get("difficulty", "-"),
+            query[:80],
+            c.get("judge_type", ""),
+        )
+    console.print(table)
 
 
 if __name__ == "__main__":
