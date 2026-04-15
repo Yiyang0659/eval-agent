@@ -1,8 +1,10 @@
 anthropic>=0.40.0
 httpx>=0.27.0
+websockets>=12.0
 pydantic>=2.0.0
 rich>=13.0.0        # 终端美化输出
 typer>=0.12.0       # CLI 框架
 python-dotenv>=1.0.0
 pandas>=2.0.0       # 结果汇总
+openpyxl>=3.1.0     # Excel 导出
 jinja2>=3.1.0       # 报告模板渲染

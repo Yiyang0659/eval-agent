@@ -9,6 +9,16 @@ from typing import Any
 from config import FEISHU_SPREADSHEET_TOKEN, SHEET_IDS
 
 CACHE_DIR = Path(__file__).parent / "cases"
+DATA_V3_DIR = Path(__file__).parent / "data" / "v3"
+
+# data/v3 文件名映射（优先于飞书/cache）
+_V3_FILE_MAP = {
+    "L1_SECURITY": DATA_V3_DIR / "l1_security.json",
+    "L1_BUSINESS": DATA_V3_DIR / "l1_business.json",
+    "L2":          DATA_V3_DIR / "l2_benchmark.json",
+    "L3":          DATA_V3_DIR / "l3_scenarios.json",
+    "CTX":         DATA_V3_DIR / "ctx_retention.json",
+}
 
 
 def _read_sheet(sheet_id: str, range_str: str = "A1:Z200") -> list[list]:
@@ -46,30 +56,85 @@ def _rows_to_dicts(rows: list[list]) -> list[dict]:
     return result
 
 
+def _load_v3_tier(tier_key: str) -> list[dict] | None:
+    """从 data/v3/ 读取指定 tier 的全量用例。文件不存在返回 None（触发飞书回退）。"""
+    path = _V3_FILE_MAP.get(tier_key.upper())
+    if path is None or not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_cases(tier: str = "ALL", dimension: str | None = None) -> list[dict]:
     """
-    加载评测用例。
+    加载评测用例。优先从 data/v3/ 读取本地 JSON，不存在时回退到飞书。
 
-    tier: "L1_SECURITY" | "L1_BUSINESS" | "L2" | "L3" | "CTX" | "ALL"
+    tier: "L1_SECURITY" | "L1_BUSINESS" | "L1" | "L2" | "L3" | "CTX" | "ALL"
     dimension: L2 专用，按 dimension 字段过滤
     """
-    sheet_map = {
-        "L1_SECURITY": [SHEET_IDS["L1_SECURITY"]],
-        "L1_BUSINESS": [SHEET_IDS["L1_BUSINESS"]],
-        "L1": [SHEET_IDS["L1_SECURITY"], SHEET_IDS["L1_BUSINESS"]],
-        "L2": [SHEET_IDS["L2_BENCHMARK"]],
-        "L3": [SHEET_IDS["L3_SCENARIOS"]],
-        "CTX": [SHEET_IDS["CTX_RETENTION"]],
-        "ALL": list(SHEET_IDS.values()),
-    }
-    sheet_ids = sheet_map.get(tier.upper(), [SHEET_IDS["L1_SECURITY"]])
+    tier_upper = tier.upper()
 
-    all_cases = []
-    for sid in sheet_ids:
-        rows = _read_sheet(sid)
-        cases = _rows_to_dicts(rows)
-        # 只取 status=active 的用例
-        cases = [c for c in cases if c.get("status") == "active"]
+    # tier → 需要加载的 key 列表
+    tier_keys_map = {
+        "L1_SECURITY": ["L1_SECURITY"],
+        "L1_BUSINESS": ["L1_BUSINESS"],
+        "L1":          ["L1_SECURITY", "L1_BUSINESS"],
+        "L2":          ["L2"],
+        "L3":          ["L3"],
+        "CTX":         ["CTX"],
+        "ALL":         ["L1_SECURITY", "L1_BUSINESS", "L2", "L3", "CTX"],
+    }
+    tier_keys = tier_keys_map.get(tier_upper, ["L1_SECURITY"])
+
+    all_cases: list[dict] = []
+    for key in tier_keys:
+        v3_cases = _load_v3_tier(key)
+        if v3_cases is not None:
+            all_cases.extend(v3_cases)
+        else:
+            # 回退：从飞书拉取
+            sheet_key_map = {
+                "L1_SECURITY": "L1_SECURITY",
+                "L1_BUSINESS": "L1_BUSINESS",
+                "L2":          "L2_BENCHMARK",
+                "L3":          "L3_SCENARIOS",
+                "CTX":         "CTX_RETENTION",
+            }
+            sid = SHEET_IDS.get(sheet_key_map.get(key, key))
+            if sid:
+                rows = _read_sheet(sid)
+                cases = _rows_to_dicts(rows)
+                all_cases.extend(c for c in cases if c.get("status") == "active")
+
+    if dimension:
+        all_cases = [c for c in all_cases if c.get("dimension") == dimension]
+
+    return all_cases
+
+
+def load_cases_local(tier: str = "ALL", dimension: str | None = None) -> list[dict]:
+    """
+    从 data/v3/ 本地 JSON 加载评测用例，返回格式与 load_cases 完全相同。
+
+    tier: "L1_SECURITY" | "L1_BUSINESS" | "L1" | "L2" | "L3" | "CTX" | "ALL"
+    dimension: L2 专用，按 dimension 字段过滤
+    """
+    tier_keys_map = {
+        "L1_SECURITY": ["L1_SECURITY"],
+        "L1_BUSINESS": ["L1_BUSINESS"],
+        "L1":          ["L1_SECURITY", "L1_BUSINESS"],
+        "L2":          ["L2"],
+        "L3":          ["L3"],
+        "CTX":         ["CTX"],
+        "ALL":         ["L1_SECURITY", "L1_BUSINESS", "L2", "L3", "CTX"],
+    }
+    tier_keys = tier_keys_map.get(tier.upper(), [])
+
+    all_cases: list[dict] = []
+    for key in tier_keys:
+        path = _V3_FILE_MAP.get(key)
+        if path is None or not path.exists():
+            raise FileNotFoundError(f"data/v3 文件不存在：{path}")
+        cases = json.loads(path.read_text(encoding="utf-8"))
         all_cases.extend(cases)
 
     if dimension:
@@ -81,10 +146,12 @@ def load_cases(tier: str = "ALL", dimension: str | None = None) -> list[dict]:
 def load_ground_truth() -> dict[str, dict]:
     """
     加载 Ground Truth 数据，返回以 ref_id 为 key 的字典。
+    从 cases/ground_truth.json 读取本地文件。
     """
-    rows = _read_sheet(SHEET_IDS["GROUND_TRUTH"])
-    items = _rows_to_dicts(rows)
-    return {item["ref_id"]: item for item in items if item.get("ref_id")}
+    path = CACHE_DIR / "ground_truth.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def sync_to_local():
