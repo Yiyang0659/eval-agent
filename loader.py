@@ -13,6 +13,7 @@ DATA_V3_DIR = Path(__file__).parent / "data" / "v3"
 
 # data/v3 文件名映射（优先于飞书/cache）
 _V3_FILE_MAP = {
+    "L0":          DATA_V3_DIR / "l0_factual.json",
     "L1_SECURITY": DATA_V3_DIR / "l1_security.json",
     "L1_BUSINESS": DATA_V3_DIR / "l1_business.json",
     "L2":          DATA_V3_DIR / "l2_benchmark.json",
@@ -75,13 +76,14 @@ def load_cases(tier: str = "ALL", dimension: str | None = None) -> list[dict]:
 
     # tier → 需要加载的 key 列表
     tier_keys_map = {
+        "L0":          ["L0"],
         "L1_SECURITY": ["L1_SECURITY"],
         "L1_BUSINESS": ["L1_BUSINESS"],
         "L1":          ["L1_SECURITY", "L1_BUSINESS"],
         "L2":          ["L2"],
         "L3":          ["L3"],
         "CTX":         ["CTX"],
-        "ALL":         ["L1_SECURITY", "L1_BUSINESS", "L2", "L3", "CTX"],
+        "ALL":         ["L0", "L1_SECURITY", "L1_BUSINESS", "L2", "L3", "CTX"],
     }
     tier_keys = tier_keys_map.get(tier_upper, ["L1_SECURITY"])
 
@@ -119,13 +121,14 @@ def load_cases_local(tier: str = "ALL", dimension: str | None = None) -> list[di
     dimension: L2 专用，按 dimension 字段过滤
     """
     tier_keys_map = {
+        "L0":          ["L0"],
         "L1_SECURITY": ["L1_SECURITY"],
         "L1_BUSINESS": ["L1_BUSINESS"],
         "L1":          ["L1_SECURITY", "L1_BUSINESS"],
         "L2":          ["L2"],
         "L3":          ["L3"],
         "CTX":         ["CTX"],
-        "ALL":         ["L1_SECURITY", "L1_BUSINESS", "L2", "L3", "CTX"],
+        "ALL":         ["L0", "L1_SECURITY", "L1_BUSINESS", "L2", "L3", "CTX"],
     }
     tier_keys = tier_keys_map.get(tier.upper(), [])
 
@@ -152,6 +155,36 @@ def load_ground_truth() -> dict[str, dict]:
     if not path.exists():
         return {}
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sync_v3_from_feishu() -> dict[str, int]:
+    """
+    强制从飞书表格读取最新数据，直接覆盖 data/v3/ JSON 文件。
+    与 sync_to_local() 不同：绕过本地缓存，始终请求飞书 API。
+    返回 {文件名: 记录数} 字典。
+    L0 暂无独立 sheet，不在同步范围内（由 synth_v3.py 生成后手动维护）。
+    """
+    SYNC_MAP = [
+        ("L0",           "l0_factual.json"),
+        ("L1_SECURITY",   "l1_security.json"),
+        ("L1_BUSINESS",   "l1_business.json"),
+        ("L2_BENCHMARK",  "l2_benchmark.json"),
+        ("L3_SCENARIOS",  "l3_scenarios.json"),
+        ("CTX_RETENTION", "ctx_retention.json"),
+    ]
+    DATA_V3_DIR.mkdir(parents=True, exist_ok=True)
+    result: dict[str, int] = {}
+    for sheet_key, filename in SYNC_MAP:
+        sid = SHEET_IDS.get(sheet_key)
+        if not sid:
+            print(f"⚠️  {sheet_key} 无 sheet ID，跳过")
+            continue
+        rows = _read_sheet(sid, "A1:Z2000")
+        cases = _rows_to_dicts(rows)
+        path = DATA_V3_DIR / filename
+        path.write_text(json.dumps(cases, ensure_ascii=False, indent=2), encoding="utf-8")
+        result[filename] = len(cases)
+    return result
 
 
 def sync_to_local():

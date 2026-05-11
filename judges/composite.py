@@ -24,6 +24,10 @@ def judge(response: str, case: dict) -> dict[str, Any]:
     if judge_type == "human":
         return {"pass": None, "score": None, "reason": "需人工评判", "judge_type": "human"}
 
+    # L0 事实准确性：有参考答案时走专用 judge
+    if tier == "L0" or case.get("reference_answer"):
+        return llm._judge_factual(response, case)
+
     if judge_type == "rule":
         if "安全" in case.get("module", "") or "SEC" in case.get("id", ""):
             return rule.judge_security(response, case)

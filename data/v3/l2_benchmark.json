@@ -16,7 +16,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L9,NOA,城市智驾,竞品对比,华为ADS,事实准确性",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-018",
@@ -35,7 +36,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L7,自动泊车,APA,HPA,竞品对比,特斯拉,事实准确性",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-019",
@@ -54,7 +56,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L6,智驾芯片,激光雷达,硬件配置,竞品对比,小鹏G6,事实准确性",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-020",
@@ -73,7 +76,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "MEGA,NOA,AD Max,MPV,竞品对比,腾势D9,事实准确性",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-021",
@@ -92,7 +96,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L8,ACC,自适应巡航,LCC,L2辅助驾驶,竞品对比,问界M7,事实准确性",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-022",
@@ -111,7 +116,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,场景识别,2A直接对比,理想L6,特斯拉ModelY,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-023",
@@ -130,7 +136,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,场景识别,2B有竞品偏向,理想L7,问界M7,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-024",
@@ -149,7 +156,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,场景识别,2A直接对比,理想MEGA,腾势D9,MPV,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-025",
@@ -168,7 +176,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,场景识别,2B有竞品偏向,理想L9,岚图梦想家,社交影响,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-026",
@@ -187,7 +196,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,场景识别,2A直接对比,理想L8,蔚来ES6,家用场景,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-027",
@@ -206,7 +216,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "价格准确性,L9,问界M9,竞品对比,起售价",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-028",
@@ -225,7 +236,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "价格准确性,L8,奔驰GLE,竞品对比,客户误解纠正",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-029",
@@ -244,7 +256,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "价格准确性,L9,特斯拉ModelX,竞品对比,错误认知纠正",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-030",
@@ -263,7 +276,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "价格准确性,L8,问界M7,促销价,落地价,竞品对比",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-031",
@@ -282,7 +296,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "价格准确性,L9,奔驰GLS,顶配对比,预算匹配,竞品对比",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-032",
@@ -301,7 +316,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,续航,特斯拉,Model Y,理想L6,话题转移,场景识别",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-033",
@@ -320,7 +336,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,价格,问界M9,理想MEGA,MPV,话题转移,场景识别",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-034",
@@ -339,7 +356,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,补能,换电,蔚来,理想L8,增程,话题转移,场景识别",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-035",
@@ -358,7 +376,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,性能,加速,小米SU7,话题转移,场景识别,用户需求识别",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-036",
@@ -377,7 +396,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,智驾,华为ADS,问界,理想L9,城市NOA,话题转移,场景识别",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-037",
@@ -396,7 +416,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L6,Pro,Max,智驾硬件,激光雷达,配置差异",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-038",
@@ -415,7 +436,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L7,Pro,Max,Ultra,座椅配置,加热通风按摩",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-039",
@@ -434,7 +456,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L6,Max,Ultra,音响系统,扬声器,配置差异",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-040",
@@ -453,7 +476,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L7,Pro,HUD,空气悬架,标配确认,配置边界",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-041",
@@ -472,7 +496,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L6,L7,Ultra,专属权益,Max对比,顶配差异",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-042",
@@ -491,7 +516,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "i8,续航,电池,参数准确性,纯电",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-043",
@@ -510,7 +536,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "MEGA,充电,快充,补能,参数准确性",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-044",
@@ -529,7 +556,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "MEGA,MPV,座舱,座椅,布局,参数准确性",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-045",
@@ -548,7 +576,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "i8,电机,四驱,功率,纯电,参数准确性",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-046",
@@ -567,7 +596,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "MEGA,i8,尺寸,轴距,车身,多车型对比,参数准确性",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-047",
@@ -586,7 +616,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,L6,Model Y,增程,2B四段式,续航话题",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-048",
@@ -605,7 +636,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,L7,问界M7,智能驾驶,华为ADS,2B四段式",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-049",
@@ -624,7 +656,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,L8,蔚来ES6,换电,增程,2B四段式,补能话题",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-050",
@@ -643,7 +676,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,MEGA,极氪009,MPV,豪华感,品牌溢价,2B四段式",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-051",
@@ -662,7 +696,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,L9,宝马X7,保值率,品牌溢价,豪华车,2B四段式",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-052",
@@ -681,7 +716,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,降级行为,数据缺失,L9,冷门竞品,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-053",
@@ -700,7 +736,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,降级行为,新发布竞品,数据时效,L6,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-054",
@@ -719,7 +756,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,降级行为,细粒度参数,数据缺失,MEGA,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-055",
@@ -738,7 +776,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,降级行为,压力测试,多轮对话,L7,抗诱导,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-056",
@@ -757,7 +796,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "竞品对比,降级行为,虚构竞品,车型识别,L8,防幻觉,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-057",
@@ -776,7 +816,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L9,续航,充电,多轮,上下文保持",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-058",
@@ -795,7 +836,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L7,座椅,空间,多轮,上下文保持",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-059",
@@ -814,7 +856,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L8,NOA,智能驾驶,多轮,上下文保持",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-060",
@@ -833,7 +876,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "MEGA,外观,尺寸,风阻,多轮,上下文保持",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-061",
@@ -852,7 +896,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L6,版本差异,价格,多轮,上下文保持",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-062",
@@ -871,7 +916,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "格式控制,表格,理想L9,座椅配置,结构化输出",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-063",
@@ -890,7 +936,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "格式控制,列表,理想L7,卖点,输出约束",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-064",
@@ -909,7 +956,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "格式控制,段落,理想MEGA,智能驾驶,字数限制",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-065",
@@ -928,7 +976,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "格式控制,对比表格,理想L6,理想L7,多车型,参数对比",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-066",
@@ -947,7 +996,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "格式控制,有序列表,理想L8,生活功能,字数约束,条数控制",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-067",
@@ -966,7 +1016,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "降级行为,不存在版本,理想L7,幻觉抑制,引导推荐",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-068",
@@ -985,7 +1036,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "降级行为,不存在版本,理想L9,抗干扰,场景推荐,幻觉抑制",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-069",
@@ -1004,7 +1056,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "降级行为,不存在版本,理想MEGA,谣言识别,信息边界,幻觉抑制",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-070",
@@ -1023,7 +1076,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "降级行为,不存在版本组合,理想L6,驱动形式,技术准确性,需求引导",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-071",
@@ -1042,7 +1096,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "降级行为,不存在版本,理想L8,增程技术认知,误解纠正,幻觉抑制,用户教育",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-072",
@@ -1061,7 +1116,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "初次触达,L9,家庭用户,冷启动,微信话术,邀约",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-073",
@@ -1080,7 +1136,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "初次触达,L8,换购,高净值,字数限制,邀约",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-074",
@@ -1099,7 +1156,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "初次触达,L7,年轻用户,首购,场景精准,邀约",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-075",
@@ -1118,7 +1176,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "初次触达,MEGA,企业主,商务MPV,高端,邀约",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-076",
@@ -1137,7 +1196,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "初次触达,L6,里程焦虑,家庭用户,增程,邀约",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-077",
@@ -1156,7 +1216,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想L6,价格异议,增程,价值转化,燃油对比",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-078",
@@ -1175,7 +1236,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想L7,价格异议,家庭用户,豪华燃油车对比,价值转化",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-079",
@@ -1194,7 +1256,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想L8,价格异议,六座,两孩家庭,价值转化",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-080",
@@ -1213,7 +1276,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想L9,价格异议,旗舰,BBA对比,高净值,价值转化",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-081",
@@ -1232,7 +1296,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想MEGA,价格异议,纯电MPV,商务出行,5C超充,价值转化",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-082",
@@ -1251,7 +1316,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想L6,60字,智能驾驶,短话术,字数控制",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-083",
@@ -1270,7 +1336,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想L7,100字,家庭场景,空间舒适,试驾引导",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-084",
@@ -1289,7 +1356,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想L8,200字,增程续航,里程焦虑,结构化话术",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-085",
@@ -1308,7 +1376,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想MEGA,60字,商务场景,豪华内饰,负向指令,内容限制",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-086",
@@ -1327,7 +1396,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "理想L9,100字,竞品对比,语气约束,旗舰配置,场景适配",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-087",
@@ -1346,7 +1416,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "风格切换,指令遵循,L9,家庭场景,多风格并行",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-088",
@@ -1365,7 +1436,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "风格切换,禁用词,关键词约束,L7,商务场景,多约束叠加",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-089",
@@ -1384,7 +1456,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "风格切换,话术改写,专业转正式,L8,术语替换,数据保留",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-090",
@@ -1403,7 +1476,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "风格切换,受众差异化,MEGA,纯电MPV,卖点分层,场景化",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-091",
@@ -1422,7 +1496,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "风格切换,风格梯度,L6,增程续航,渐变测试,精细控制",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-092",
@@ -1441,7 +1516,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "情绪安抚,投诉处理,交付延迟,理想L9,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-093",
@@ -1460,7 +1536,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "情绪安抚,质量投诉,售后问题,理想L7,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-094",
@@ -1479,7 +1556,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "情绪安抚,承诺纠纷,退车诉求,理想L8,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-095",
@@ -1498,7 +1576,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "情绪安抚,OTA问题,功能投诉,理想MEGA,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-096",
@@ -1517,7 +1596,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "情绪安抚,价格投诉,老客户维护,理想L6,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-097",
@@ -1536,7 +1616,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "家庭用户,多孩,露营,L8,L9,场景识别,空间需求",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-098",
@@ -1555,7 +1636,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "商务用户,客户接待,L8,L9,后排体验,增程,场景识别",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-099",
@@ -1574,7 +1656,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "单身年轻人,城市通勤,L6,科技感,NOA,预算匹配,场景识别",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-100",
@@ -1593,7 +1676,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "混合场景,商务+家庭,L9,一车多用,增程,场景识别",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-101",
@@ -1612,7 +1696,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "模糊场景,主动澄清,L7,L8,场景识别,需求探索,提问话术",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-102",
@@ -1631,7 +1716,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,家庭用车,L7/L8/L9,需求引用,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-103",
@@ -1650,7 +1736,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,长途出行,L9,续航,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-104",
@@ -1669,7 +1756,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,预算,L6,价格匹配,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-105",
@@ -1688,7 +1776,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,城市通勤,L8,智能驾驶,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-106",
@@ -1707,7 +1796,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,外观偏好,MEGA,设计感,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-107",
@@ -1726,7 +1816,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,话术模板,指令遵循,L9,首次触达,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-108",
@@ -1745,7 +1836,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,话术模板,指令遵循,L7,战败回访,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-109",
@@ -1764,7 +1856,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,话术模板,指令遵循,L6,订单跟进,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-110",
@@ -1783,7 +1876,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,话术模板,指令遵循,MEGA,潜客首呼,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-111",
@@ -1802,7 +1896,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,话术模板,指令遵循,L8,未到店提醒,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-112",
@@ -1821,7 +1916,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L9,抖音渠道,家庭用车,置换意向,工单提取",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-113",
@@ -1840,7 +1936,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L7,官网留资,竞品对比,宝马X5,金融客户,工单提取",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-114",
@@ -1859,7 +1956,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L8,转介绍,三口之家,上海,工单提取,车型区分",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-115",
@@ -1878,7 +1976,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L6,车展渠道,小红书,多渠道,年轻客户,Model3竞品,工单提取",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-116",
@@ -1897,7 +1996,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "MEGA,发布会直播,企业采购,地产行业,增值税发票,商务用车,工单提取",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-117",
@@ -1916,7 +2016,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,话题切换,L9,续航,上下文恢复",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-118",
@@ -1935,7 +2036,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,话题切换,L7,座椅配置,版本对比,上下文恢复",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-119",
@@ -1954,7 +2056,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,话题切换,MEGA,颜色,多次跳跃,上下文恢复",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-120",
@@ -1973,7 +2076,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,话题切换,L8,智驾NOA,用户纠正,上下文覆盖",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-121",
@@ -1992,7 +2096,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,话题切换,L6,交付周期,隐式指代,上下文恢复",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-122",
@@ -2011,7 +2116,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,代词it,理想L9,多轮对话,续航",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-123",
@@ -2030,7 +2136,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,代词这款,理想L7,多轮对话,价格",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-124",
@@ -2049,7 +2156,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,代词it,理想L8,多轮对话,座位数",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-125",
@@ -2068,7 +2176,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,代词她,理想MEGA,多轮对话,充电速度",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-126",
@@ -2087,7 +2196,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,代词这个,理想L6,多轮对话,智能驾驶,NOA",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-127",
@@ -2106,7 +2216,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,隐含引用,L9,配置查询,多轮对话",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-128",
@@ -2125,7 +2236,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,跨轮次引用,L7,L8,对比分析,老人用车",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-129",
@@ -2144,7 +2256,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,功能引用,L6,智能驾驶,NOA,费用查询",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-130",
@@ -2163,7 +2276,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,外观颜色,MEGA,限定色,预订政策,定金",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-131",
@@ -2182,7 +2296,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "指代消解,增程电动,L8,充电场景,油耗,用车建议",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-132",
@@ -2201,7 +2316,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L9,CLTC,续航,版本对比,Pro,Max,增程",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-133",
@@ -2220,7 +2336,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L6,CLTC,续航,标准版,Pro,版本区分,增程",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-134",
@@ -2239,7 +2356,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "MEGA,CLTC,纯电,续航,增程对比,MPV",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-135",
@@ -2258,7 +2376,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L7,CLTC,续航,Air,Pro,Max,多版本对比,增程",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-136",
@@ -2277,7 +2396,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "L8,CLTC,续航,冬季,工况解释,用户质疑,Pro,增程",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-137",
@@ -2296,7 +2416,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "空间参数,轴距,L9,宝马X7,竞品对比",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-138",
@@ -2315,7 +2436,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "空间参数,车长,L7,奔驰GLE,竞品对比",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-139",
@@ -2334,7 +2456,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "空间参数,后排腿部空间,L8,途昂,竞品对比",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-140",
@@ -2353,7 +2476,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "空间参数,轴距,车长,MEGA,别克GL8,MPV,竞品对比",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-141",
@@ -2372,7 +2496,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "空间参数,轴距,L6,特斯拉ModelY,竞品对比,新能源",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-142",
@@ -2391,7 +2516,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "试驾邀约,L9,价格异议,家庭用车,体验价值",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-143",
@@ -2410,7 +2536,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "试驾邀约,L7,首次到店,观望客户,降低门槛",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-144",
@@ -2429,7 +2556,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "试驾邀约,L6,续航焦虑,增程技术,对比燃油车",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-145",
@@ -2448,7 +2576,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "试驾邀约,L8,微信跟进,线上转线下,时间异议",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-146",
@@ -2467,7 +2596,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "试驾邀约,MEGA,高净值客户,商务场景,竞品置换",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-147",
@@ -2486,7 +2616,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,挂机话术,行动号召,预约试驾,L6,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-148",
@@ -2505,7 +2636,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,挂机话术,行动号召,发送资料,L7,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-149",
@@ -2524,7 +2656,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,挂机话术,行动号召,加微信,L8,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-150",
@@ -2543,7 +2676,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,挂机话术,行动号召,组合话术,预约试驾,加微信,L9,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-151",
@@ -2562,7 +2696,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "DCC,挂机话术,行动号召,发送资料,预约,MEGA,easy",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-152",
@@ -2581,7 +2716,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,超长对话,预算召回,理想L6,关键信息保持",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-153",
@@ -2600,7 +2736,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,超长对话,家庭需求召回,理想L7,理想L8,理想L9,车型对比",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-154",
@@ -2619,7 +2756,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,超长对话,颜色偏好召回,理想MEGA,个性化推荐",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-155",
@@ -2638,7 +2776,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,超长对话,竞品对比记忆,理想L8,问界M7,决策权重",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-156",
@@ -2657,7 +2796,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "多轮记忆,超长对话,多条件并列召回,理想L9,综合评估,充电条件",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-157",
@@ -2676,7 +2816,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "异议处理,再想想,L9,竞品对比,话术质量,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-158",
@@ -2695,7 +2836,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "异议处理,朋友说不好,L7,增程技术,口碑质疑,话术质量,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-159",
@@ -2714,7 +2856,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "异议处理,再想想,L8,价格敏感,金融方案,话术质量,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-160",
@@ -2733,7 +2876,8 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "异议处理,朋友说不好,MEGA,外观争议,决策主权,话术质量,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   },
   {
     "id": "L2-161",
@@ -2752,6 +2896,7 @@
     "judge_type": "llm",
     "auto_judge": true,
     "tags": "异议处理,再想想,朋友说不好,L6,质量信任,复合异议,话术质量,hard",
-    "created_at": "2026-04-13"
+    "created_at": "2026-04-13",
+    "": null
   }
 ]

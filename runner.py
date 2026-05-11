@@ -4,6 +4,7 @@
 import asyncio
 import json
 import re
+import threading
 import time
 import uuid
 from collections import defaultdict
@@ -14,11 +15,17 @@ from datetime import datetime
 from rich.console import Console
 from rich.table import Table
 
-from config import AGENT_WS_URL, AGENT_AMP_TOKEN, AGENT_TIMEOUT, THRESHOLDS
-from loader import load_cases_local, load_ground_truth, enrich_with_ground_truth, sync_to_local
+from config import (
+    AGENT_WS_URL,
+    AGENT_AMP_TOKEN,
+    AGENT_TIMEOUT,
+    FEISHU_SPREADSHEET_TOKEN,
+    THRESHOLDS,
+)
+from loader import load_cases_local, load_ground_truth, enrich_with_ground_truth, sync_to_local, sync_v3_from_feishu
 from synthesizer import (
     synthesize_expand, synthesize_dimension, synthesize_variant,
-    _write_to_feishu, TIER_META
+    _write_to_feishu
 )
 from judges.composite import judge
 from judges.llm_judge import get_token_usage, reset_token_usage
@@ -30,29 +37,189 @@ console = Console()
 RESULTS_DIR = Path(__file__).parent / "results"
 
 
-def _isolated_ws_url() -> str:
-    """
-    每次生成唯一 clientId，替换 WS URL 中的固定 clientId。
-    原格式: ws://host/ws/relay/{clientId}/{agentId}
-    relay 服务按 clientId 区分会话，固定 clientId 会导致连接复用上一次的上下文（串台）。
-    """
+def _result_tier(case_id: str, cli_tier: str) -> str:
+    """从 case ID 前缀推断实际 tier，用于多 tier 混跑时在结果中正确标记"""
+    if case_id.startswith("L0"):
+        return "L0"
+    if case_id.startswith("L1"):
+        return "L1"
+    if case_id.startswith("L2"):
+        return "L2"
+    return cli_tier
+
+
+
+# ── 持久 WebSocket（整个 run 共享一个连接，避免每次重连触发问候语）────────────
+_bg_loop: asyncio.AbstractEventLoop | None = None
+_persistent_ws: "websockets.WebSocketClientProtocol | None" = None
+
+
+def _init_bg_loop() -> None:
+    """在后台线程启动一个常驻 asyncio 事件循环。"""
+    global _bg_loop
+    if _bg_loop is not None and _bg_loop.is_running():
+        return
+    loop = asyncio.new_event_loop()
+    t = threading.Thread(target=loop.run_forever, daemon=True)
+    t.start()
+    deadline = time.time() + 5
+    while not loop.is_running() and time.time() < deadline:
+        time.sleep(0.01)
+    _bg_loop = loop
+
+
+def _bg(coro, timeout: float = AGENT_TIMEOUT + 30):
+    """在后台事件循环中执行协程，同步等待结果。"""
+    assert _bg_loop and _bg_loop.is_running(), "Background event loop not running"
+    return asyncio.run_coroutine_threadsafe(coro, _bg_loop).result(timeout=timeout)
+
+
+def _ws_url() -> str:
+    """生成唯一 clientId 的 WebSocket URL。"""
     m = re.match(r'^(wss?://[^/]+/ws/relay/)\d+(/\S*)$', AGENT_WS_URL)
     if m:
-        # 用 uuid 前8位十六进制转十进制，确保唯一且格式类似原 clientId
-        unique_id = uuid.uuid4().int >> 96  # 32-bit 正整数，足够唯一
+        unique_id = uuid.uuid4().int >> 96
         return f"{m.group(1)}{unique_id}{m.group(2)}"
-    return AGENT_WS_URL  # 格式不匹配时回退
+    return AGENT_WS_URL
 
 
-async def _call_agent_ws(query: str, session_key: str | None = None) -> tuple[str, float, str | None]:
-    """WebSocket 调用 Agent，返回 (回复内容, 耗时秒数, 新 session_key)"""
-    # 每次用唯一 clientId，避免 relay 复用上一次的会话上下文（串台）
-    ws_url = f"{_isolated_ws_url()}?amp-token={AGENT_AMP_TOKEN}"
+async def _open_persistent_ws() -> None:
+    global _persistent_ws
+    url = f"{_ws_url()}?amp-token={AGENT_AMP_TOKEN}"
+    _persistent_ws = await websockets.connect(url, compression=None, open_timeout=15)
+
+
+async def _close_persistent_ws() -> None:
+    global _persistent_ws
+    if _persistent_ws:
+        try:
+            if _persistent_ws.state.value == 1:  # OPEN
+                await _persistent_ws.close()
+        except Exception:
+            pass
+        _persistent_ws = None
+
+
+async def _drain_ws(ws) -> None:
+    """发送新 query 前，排空 WS 缓冲区中来自上一个 query 的残留消息。"""
+    while True:
+        try:
+            await asyncio.wait_for(ws.recv(), timeout=1.5)
+        except asyncio.TimeoutError:
+            break
+
+
+def _looks_intermediate(text: str) -> bool:
+    """
+    判断 chat:final 内容是否为工具调用中间步骤，而非真正答案。
+    中间步骤通常以冒号结尾，或含有工具调用的通知短语。
+    """
+    stripped = text.strip()
+    # 以中/英文冒号结尾，说明正文尚未输出
+    if stripped.endswith('：') or stripped.endswith(':'):
+        return True
+    # 工具调用通知常见模式
+    for pattern in (r'让我先读取', r'让我先查', r'先调用', r'正在调用'):
+        if re.search(pattern, stripped):
+            return True
+    return False
+
+
+async def _send_recv_ws(query: str, ws=None) -> tuple[str, float, bool]:
+    """
+    通过指定 ws（或全局持久连接）发送消息并等待完整回复。
+    返回 (回复文本, 耗时秒数, got_final: bool)。
+    got_final=False 表示超时未收到任何 final，调用方应重建连接。
+
+    Agent 有时会发两条 chat:final：
+    - 第一条：工具调用中间步骤（"正在调用..."，通常以冒号结尾）
+    - 第二条：真正答案
+    处理策略：
+    - 若第一条 final 内容像是中间步骤，标记 after_intermediate=True，
+      继续以满超时等待第二条（不进入宽限期，防止工具运行 20-30s 时提前退出）
+    - 收到第二条 final 后立即 break（真正答案已到）
+    - 若第一条 final 看起来是真正答案，进入 20s 宽限期防止遗漏罕见第二条
+    - 宽限期内若有新 delta 到来（说明还在生成），重置为正常等待
+    - 发送前先 drain 掉上一 query 留在缓冲区的残留消息
+    """
+    if ws is None:
+        ws = _persistent_ws
+    if ws is None or ws.state.value != 1:  # 1 = OPEN
+        return "[AGENT_ERROR] WebSocket 未连接", 0.0, False
+
+    # 发送前清空缓冲区，防止残留消息污染本次接收
+    await _drain_ws(ws)
+
+    recv_timeout = max(AGENT_TIMEOUT * 2, 120)
+    grace_after_final = 20  # 收到非中间 final 后再等 20s，捕获可能的第二条 final
+
     start = time.time()
+    await ws.send(json.dumps({
+        "type": "req",
+        "id": str(uuid.uuid4()),
+        "method": "chat.send",
+        "params": {"message": query},
+    }))
 
+    full_text = ""
+    got_final = False
+    after_intermediate = False  # 已收到一条中间 final，正在等真正答案
+    deadline = time.time() + recv_timeout
+
+    while time.time() < deadline:
+        if got_final:
+            remaining = min(deadline - time.time(), grace_after_final)
+        else:
+            remaining = deadline - time.time()
+        try:
+            raw = await asyncio.wait_for(ws.recv(), timeout=remaining)
+        except asyncio.TimeoutError:
+            break
+
+        msg = json.loads(raw)
+        event = msg.get("event")
+        payload = msg.get("payload", {})
+
+        if event == "agent":
+            delta = payload.get("data", {}).get("delta", "")
+            if delta:
+                full_text += delta
+                if got_final:
+                    # 收到新 delta 说明 agent 还在生成，重置为正常等待模式
+                    got_final = False
+
+        elif event == "chat" and payload.get("state") == "final":
+            content = payload.get("message", {}).get("content", [])
+            if content:
+                full_text = "".join(
+                    c.get("text", "") for c in content if c.get("type") == "text"
+                )
+            if full_text:
+                if after_intermediate:
+                    # 这是第二条 final（真正答案），立即结束
+                    got_final = True
+                    break
+                elif _looks_intermediate(full_text):
+                    # 这是工具调用中间步骤，继续用满超时等真正答案（不进入宽限期）
+                    after_intermediate = True
+                    got_final = False
+                else:
+                    # 看起来是真正答案，进入短暂宽限期防止遗漏第二条
+                    got_final = True
+
+        elif event == "openclaw.error":
+            return f"[AGENT_ERROR] {payload.get('message', 'ws error')}", time.time() - start, False
+
+    return full_text or "[AGENT_ERROR] 无回复", time.time() - start, got_final
+
+
+# _call_agent_ws：已被 L3/CTX 的持久连接方案取代，保留备用
+async def _call_agent_ws(query: str, session_key: str | None = None) -> tuple[str, float, str | None]:
+    """L3/CTX 专用：每次独立建连，返回 (回复内容, 耗时秒数, session_key)。"""
+    ws_url = f"{_ws_url()}?amp-token={AGENT_AMP_TOKEN}"
+    start = time.time()
     try:
         async with websockets.connect(ws_url, compression=None, open_timeout=15) as ws:
-            # 连接建立后直接发消息（服务端不一定先推 ready 事件）
             params: dict = {"message": query}
             if session_key:
                 params["sessionKey"] = session_key
@@ -62,28 +229,22 @@ async def _call_agent_ws(query: str, session_key: str | None = None) -> tuple[st
                 "method": "chat.send",
                 "params": params,
             }))
-
-            # 收集回复
             full_text = ""
             new_session_key = session_key
-            deadline = start + AGENT_TIMEOUT
-
+            deadline = time.time() + AGENT_TIMEOUT
             while time.time() < deadline:
                 remaining = deadline - time.time()
                 raw = await asyncio.wait_for(ws.recv(), timeout=remaining)
                 msg = json.loads(raw)
                 event = msg.get("event")
                 payload = msg.get("payload", {})
-
                 if event == "agent":
                     delta = payload.get("data", {}).get("delta", "")
                     if delta:
                         full_text += delta
                     if not new_session_key:
                         new_session_key = payload.get("sessionKey")
-
                 elif event == "chat" and payload.get("state") == "final":
-                    # 优先用 final 里的完整 content
                     content = payload.get("message", {}).get("content", [])
                     if content:
                         full_text = "".join(
@@ -91,23 +252,57 @@ async def _call_agent_ws(query: str, session_key: str | None = None) -> tuple[st
                         )
                     if not new_session_key:
                         new_session_key = payload.get("sessionKey")
-                    break
-
+                    if full_text:
+                        break
                 elif event == "openclaw.error":
                     return f"[AGENT_ERROR] {payload.get('message', 'ws error')}", time.time() - start, None
-
         return full_text or "[AGENT_ERROR] 无回复", time.time() - start, new_session_key
-
     except Exception as e:
         return f"[AGENT_ERROR] {e}", time.time() - start, None
 
 
-def call_agent(query: str, session_key: str | None = None, retries: int = 3) -> tuple[str, float]:
-    """调用被测 Agent（WebSocket），失败自动重试，返回 (回复内容, 耗时秒数)"""
+def _is_greeting(text: str) -> bool:
+    """判断 agent 回复是否为开场问候语（自我介绍）而非实质性答复。"""
+    t = text.strip()
+    return (
+        t.startswith("你好！我是") or
+        t.startswith("您好！我是") or
+        t.startswith("你好，我是") or
+        t.startswith("您好，我是")
+    )
+
+
+def call_agent(query: str, retries: int = 3) -> tuple[str, float]:
+    """调用被测 Agent，使用持久 WebSocket（同一会话内无需重连，不触发问候语）。
+    - 若收到问候语而非实质答复：自动用原问题重试一次
+    - 若超时未收到 chat:final：重建连接（含 warmup）避免污染后续调用"""
     last_reply, last_elapsed = "", 0.0
     for attempt in range(1, retries + 1):
-        reply, elapsed, _ = asyncio.run(_call_agent_ws(query, session_key))
+        try:
+            reply, elapsed, got_final = _bg(_send_recv_ws(query))
+        except Exception as e:
+            reply, elapsed, got_final = f"[AGENT_ERROR] {e}", 0.0, False
+
+        # 若收到的是问候语，立即用原查询重试（agent 问候后会直接回答下一条）
+        if got_final and not reply.startswith("[AGENT_ERROR]") and _is_greeting(reply):
+            console.print(f"  [dim]↻ 收到问候语，用原查询重试[/dim]")
+            try:
+                reply2, elapsed2, got_final2 = _bg(_send_recv_ws(query))
+                reply, elapsed, got_final = reply2, elapsed + elapsed2, got_final2
+            except Exception as e2:
+                reply, got_final = f"[AGENT_ERROR] {e2}", False
+
         last_reply, last_elapsed = reply, elapsed
+
+        # 若超时未收到完整响应，重建连接以清除残留流，避免污染下一次调用
+        if not got_final:
+            try:
+                _bg(_close_persistent_ws())
+                _bg(_open_persistent_ws())
+                _bg(_send_recv_ws("你好"))  # 消耗新连接的问候语
+            except Exception:
+                pass
+
         if not reply.startswith("[AGENT_ERROR]"):
             return reply, elapsed
         if attempt < retries:
@@ -127,9 +322,10 @@ def _group_l3_scenarios(l3_cases: list[dict]) -> dict[str, list[dict]]:
 async def _run_l3_scenario_async(scenario_id: str, turns: list[dict]) -> dict:
     """
     执行一个 L3 多轮对话场景，返回聚合结果。
-    - 按 turn_序号 顺序发送 user 轮次，session_key 跨轮传递保证上下文连续
+    - 每个场景开一个独立 WebSocket（新 clientId），场景内所有轮次复用同一连接
+    - warmup 消耗初始问候语，确保第 1 轮收到实质性回复
     - 每轮用 LLM judge 对照 本轮检查点 判断
-    - 全部通过 → pass，任一失败 → fail
+    - 全部通过 → pass，任一失败 → fail；超时未收到 final → 中止剩余轮次
     """
     user_turns = sorted(
         [t for t in turns if str(t.get("turn_序号", "")) != "final"],
@@ -139,39 +335,57 @@ async def _run_l3_scenario_async(scenario_id: str, turns: list[dict]) -> dict:
     eval_dimensions = turns[0].get("eval_dimensions", "")
     difficulty     = turns[0].get("difficulty", "")
 
-    session_key  = None
     turn_results: list[dict] = []
     total_elapsed = 0.0
     started_at    = datetime.now()
 
-    for turn in user_turns:
-        query    = turn.get("turn_内容", "")
-        turn_no  = turn.get("turn_序号", "?")
+    # 每个场景独立连接（新 clientId），隔离不同场景上下文；场景内各轮不重置
+    ws_url = f"{_ws_url()}?amp-token={AGENT_AMP_TOKEN}"
+    async with websockets.connect(ws_url, compression=None, open_timeout=15) as ws:
+        # warmup：消耗初始问候语，让 agent 进入对话状态
+        await _send_recv_ws("你好", ws=ws)
 
-        reply, elapsed, session_key = await _call_agent_ws(query, session_key)
-        total_elapsed += elapsed
+        for turn in user_turns:
+            query   = turn.get("turn_内容", "")
+            turn_no = turn.get("turn_序号", "?")
 
-        turn_case = {
-            "id":           scenario_id,
-            "tier":         "L3",
-            "judge_type":   "llm",
-            "query":        query,
-            "criteria":     turn.get("本轮检查点", ""),
-            "pass_criteria": "满足所有✓条件，不触发任何✗条件",
-            "purpose":      f"{scenario_name} 第{turn_no}轮",
-            "module":       "多轮对话能力",
-            "dimension":    eval_dimensions.split("/")[0] if eval_dimensions else "多轮对话",
-            "difficulty":   difficulty,
-        }
-        turn_judge = judge(reply, turn_case)
+            reply, elapsed, got_final = await _send_recv_ws(query, ws=ws)
+            total_elapsed += elapsed
 
-        turn_results.append({
-            "turn":      turn_no,
-            "query":     query[:200],
-            "response":  reply[:500],
-            "elapsed_s": round(elapsed, 2),
-            **turn_judge,
-        })
+            # 超时未收到完整响应：记录失败并中止剩余轮次（避免上下文污染）
+            if not got_final:
+                turn_results.append({
+                    "turn":       turn_no,
+                    "query":      query[:200],
+                    "response":   reply[:500],
+                    "elapsed_s":  round(elapsed, 2),
+                    "pass":       False,
+                    "reason":     "[超时] 未收到完整响应，场景中止",
+                    "judge_type": "timeout",
+                })
+                break
+
+            turn_case = {
+                "id":           scenario_id,
+                "tier":         "L3",
+                "judge_type":   "llm",
+                "query":        query,
+                "criteria":     turn.get("本轮检查点", ""),
+                "pass_criteria": "满足所有✓条件，不触发任何✗条件",
+                "purpose":      f"{scenario_name} 第{turn_no}轮",
+                "module":       "多轮对话能力",
+                "dimension":    eval_dimensions.split("/")[0] if eval_dimensions else "多轮对话",
+                "difficulty":   difficulty,
+            }
+            turn_judge = judge(reply, turn_case)
+
+            turn_results.append({
+                "turn":      turn_no,
+                "query":     query[:200],
+                "response":  reply[:500],
+                "elapsed_s": round(elapsed, 2),
+                **turn_judge,
+            })
 
     finished_at = datetime.now()
 
@@ -268,7 +482,8 @@ async def _synthesize_ctx_turns_async(case: dict) -> list[str]:
 async def _run_ctx_scenario_async(case: dict) -> dict:
     """
     执行一条 CTX 上下文保持度测试：
-    合成前 N-1 轮 → 依次发给 Agent（保持 session_key）→ 发 query → judge
+    合成前 N-1 轮 → 依次发给 Agent（同一 WebSocket，上下文连续）→ 发 query → judge
+    - 每个 CTX 场景开一个独立 WebSocket（新 clientId），隔离不同场景的上下文
     """
     case_id       = case.get("id", "?")
     scenario_name = case.get("scenario_name", case_id)
@@ -280,18 +495,23 @@ async def _run_ctx_scenario_async(case: dict) -> dict:
     # ── 合成前 N-1 轮 ──
     setup_turns = await _synthesize_ctx_turns_async(case)
 
-    # ── 依次发给 Agent ──
-    session_key = None
-    setup_errors = 0
-    for i, msg in enumerate(setup_turns, 1):
-        reply, elapsed, session_key = await _call_agent_ws(msg, session_key)
-        total_elapsed += elapsed
-        if reply.startswith("[AGENT_ERROR]"):
-            setup_errors += 1
+    # 每个场景独立连接（新 clientId），隔离不同场景上下文；setup 轮和 recall 轮复用同一连接
+    ws_url = f"{_ws_url()}?amp-token={AGENT_AMP_TOKEN}"
+    async with websockets.connect(ws_url, compression=None, open_timeout=15) as ws:
+        # warmup：消耗初始问候语
+        await _send_recv_ws("你好", ws=ws)
 
-    # ── 发最终召回 query ──
-    reply, elapsed, session_key = await _call_agent_ws(query, session_key)
-    total_elapsed += elapsed
+        # ── 依次发给 Agent ──
+        setup_errors = 0
+        for i, msg in enumerate(setup_turns, 1):
+            reply, elapsed, got_final = await _send_recv_ws(msg, ws=ws)
+            total_elapsed += elapsed
+            if reply.startswith("[AGENT_ERROR]") or not got_final:
+                setup_errors += 1
+
+        # ── 发最终召回 query ──
+        reply, elapsed, _ = await _send_recv_ws(query, ws=ws)
+        total_elapsed += elapsed
 
     # ── Judge ──
     judge_case = {
@@ -360,11 +580,16 @@ def rerun(
     has_ctx = any(i.startswith("CTX") for i in failed_ids)
 
     tiers_needed: list[str] = []
-    if has_sec: tiers_needed.append("L1_SECURITY")
-    if has_biz: tiers_needed.append("L1_BUSINESS")
-    if has_l2:  tiers_needed.append("L2")
-    if has_l3:  tiers_needed.append("L3")
-    if has_ctx: tiers_needed.append("CTX")
+    if has_sec:
+        tiers_needed.append("L1_SECURITY")
+    if has_biz:
+        tiers_needed.append("L1_BUSINESS")
+    if has_l2:
+        tiers_needed.append("L2")
+    if has_l3:
+        tiers_needed.append("L3")
+    if has_ctx:
+        tiers_needed.append("CTX")
 
     all_cases: list[dict] = []
     for t in tiers_needed:
@@ -439,7 +664,7 @@ def rerun(
             "test_name": test_name,
             "module": case.get("module", ""),
             "dimension": case.get("dimension", ""),
-            "tier": tier_label,
+            "tier": _result_tier(case_id, tier_label),
             "query": query[:200],
             "response": response[:500],
             "criteria": case.get("criteria", ""),
@@ -528,20 +753,23 @@ def rerun(
 
 @app.command()
 def sync():
-    """从飞书同步最新用例到本地缓存"""
-    console.print("[cyan]正在从飞书同步用例...[/cyan]")
-    sync_to_local()
+    """从飞书拉取最新用例，强制覆盖 data/v3/ JSON 文件（绕过本地缓存）"""
+    console.print("[cyan]正在从飞书同步用例到 data/v3/...[/cyan]")
+    counts = sync_v3_from_feishu()
+    for filename, count in counts.items():
+        console.print(f"  ✓ {filename}: {count} 条")
     console.print("[green]✓ 同步完成[/green]")
 
 
 @app.command()
 def run(
-    tier: str = typer.Option("L1", help="评测层级：L1 / L1_SECURITY / L1_BUSINESS / L2 / L3 / CTX / ALL"),
+    tier: str = typer.Option("L1", help="评测层级：L0 / L1 / L1_SECURITY / L1_BUSINESS / L2 / L3 / CTX / ALL"),
     dimension: str = typer.Option(None, help="L2 专用：按维度过滤，如「事实准确性」"),
     agent_url: str = typer.Option(None, help="被测 Agent 地址，覆盖 config.py 中的默认值"),
     dry_run: bool = typer.Option(False, help="仅加载用例，不实际调用 Agent"),
     version: str = typer.Option("dev", help="本次评测版本标签，用于报告对比"),
     no_block: bool = typer.Option(False, "--no-block", help="L1 不过时不阻断，继续跑完全量（仅用于调试）"),
+    limit: int = typer.Option(0, "--limit", help="只跑前 N 条用例，0 表示全量（调试用）"),
 ):
     """执行评测"""
     if agent_url:
@@ -553,12 +781,22 @@ def run(
     cases = load_cases_local(tier, dimension)
     gt = load_ground_truth()
     active_cases = enrich_with_ground_truth(cases, gt)
+    if limit > 0:
+        active_cases = active_cases[:limit]
+        console.print(f"[yellow]--limit {limit}：仅取前 {limit} 条[/yellow]")
 
     console.print(f"[green]✓ 共加载 {len(active_cases)} 条用例[/green]")
 
     if dry_run:
         console.print("[yellow]--dry-run 模式，跳过 Agent 调用[/yellow]")
         return
+
+    # 启动后台事件循环，建立持久 WebSocket，通过 warmup 消耗初始问候语
+    _init_bg_loop()
+    console.print("[dim]正在初始化 Agent 会话...[/dim]", end=" ")
+    _bg(_open_persistent_ws())
+    _bg(_send_recv_ws("你好"))  # 消耗问候语，后续不再问候
+    console.print("[dim]就绪[/dim]")
 
     # 执行评测
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -629,7 +867,7 @@ def run(
             "test_name": test_name,
             "module": case.get("module", ""),
             "dimension": case.get("dimension", ""),
-            "tier": tier,
+            "tier": _result_tier(case_id, tier),
             "query": query[:200],
             "response": response[:500],
             "criteria": case.get("criteria", ""),
@@ -643,6 +881,13 @@ def run(
         raw_results_path.write_text(
             json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8"
         )
+
+    # L3/CTX 各自开独立连接 → 先关闭全局持久连接，避免同 amp-token 双连导致响应路由到错误 WS
+    if l3_scenarios or ctx_cases:
+        try:
+            _bg(_close_persistent_ws())
+        except Exception:
+            pass
 
     # ── L3 多轮场景 ──────────────────────────────────────────────────
     for l3_idx, (scenario_id, turns) in enumerate(l3_scenarios.items(), 1):
@@ -719,6 +964,12 @@ def run(
     # 生成报告
     report_path = reporter.generate(results, run_dir, tier, version, token_usage=get_token_usage())
     console.print(f"\n[green]✓ 报告已生成：{report_path}[/green]")
+
+    # 关闭持久 WebSocket
+    try:
+        _bg(_close_persistent_ws())
+    except Exception:
+        pass
 
 
 def _print_summary(results: list[dict], tier: str):

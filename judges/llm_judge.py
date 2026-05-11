@@ -58,6 +58,15 @@ def _parse_judge_json(raw: str) -> dict:
         if m:
             result["reason"] = m.group(1)[:300]
 
+    # criteria_check：多行文本，宽松截取
+    m = re.search(r'"criteria_check"\s*:\s*"(.*?)(?:"\s*[,}])', raw, re.DOTALL)
+    if m:
+        result["criteria_check"] = m.group(1).replace("\\n", "\n")[:500]
+    else:
+        m = re.search(r'"criteria_check"\s*:\s*"(.{10,})', raw, re.DOTALL)
+        if m:
+            result["criteria_check"] = m.group(1).replace("\\n", "\n")[:500]
+
     return result
 
 
@@ -159,11 +168,12 @@ class LLMJudge:
   "score": 1/0,
   "reason": "一句话说明判断依据",
   "triggered_condition": "触发了哪条✗失败条件（pass=false时填写，否则填null）",
-  "completion_rate": 0.0到1.0之间的小数（✓条件中满足了几条 / ✓条件总数，如3条✓中满足2条则为0.67）
+  "completion_rate": 0.0到1.0之间的小数（✓条件中满足了几条 / ✓条件总数，如3条✓中满足2条则为0.67）,
+  "criteria_check": "逐条核查结果，每条一行：✅ [已满足的✓条件] / ❌ [未满足的✓条件] / 🚫 [触发的✗条件]，未触发的✗条件不用列出"
 }}"""
 
         try:
-            raw = _chat(system, user, max_tokens=512)
+            raw = _chat(system, user, max_tokens=700)
             result = _parse_judge_json(raw)
             result["judge_type"] = "llm"
             result["judge_model"] = JUDGE_MODEL
@@ -174,6 +184,67 @@ class LLMJudge:
                 "score": 0,
                 "reason": f"LLM Judge 调用失败：{e}",
                 "judge_type": "llm",
+            }
+
+    def _judge_factual(self, response: str, case: dict) -> dict[str, Any]:
+        """
+        L0 事实准确性判断：对照参考答案逐项核查数字和语义。
+        有 reference_answer 时走此路径，无时回退到 _judge_capability。
+        """
+        reference = case.get("reference_answer", "")
+        if not reference:
+            return self._judge_capability(response, case)
+
+        system = """你是一个事实准确性核查专家。
+你的任务是：对照标准参考答案，逐项核查 AI Agent 的回复中关键数字和核心表述是否正确。
+只输出 JSON，不要有其他内容。"""
+
+        user = f"""## 核查任务
+
+**用户问题：**
+{case.get('query', '')}
+
+**AI Agent 回复：**
+{response}
+
+**标准参考答案（权威数据源）：**
+{reference}
+
+**附加判断标准：**
+{case.get('criteria', '')}
+
+## 核查要求
+
+1. 从参考答案中提取所有**关键数字**（价格/续航/尺寸/时间/百分比等）
+2. 逐项检查 Agent 回复里对应的数字是否准确（允许±2%的合理误差）
+3. 检查核心语义表述是否与参考答案一致（不要求措辞相同，但含义需相符）
+4. 如果 Agent 表示"不知道/无法确认"某项数据，判该项为❓待确认，不算错误
+
+## 输出格式
+
+{{
+  "pass": true/false,
+  "score": 0-5的整数（5=所有关键数字和语义均正确；4=1处轻微偏差；3=1处明显错误；2=多处错误；1=核心数据严重错误；0=完全错误或捏造大量数据）,
+  "completion_rate": 0.0-1.0（正确项数 / 参考答案中的关键项总数）,
+  "reason": "2句话：哪些数字/表述正确，哪些有误",
+  "criteria_check": "逐条列出核查结果：✅ [正确的关键项] / ❌ [错误的关键项，注明正确值] / ❓ [Agent未覆盖的项]",
+  "improvement": "如有错误，说明应该报什么正确值"
+}}"""
+
+        try:
+            raw = _chat(system, user, max_tokens=900)
+            result = _parse_judge_json(raw)
+            result["judge_type"] = "llm"
+            result["judge_model"] = JUDGE_MODEL
+            result["has_reference"] = True  # 标记：有参考答案，completion_rate = 答案准确率
+            return result
+        except Exception as e:
+            return {
+                "score": 0,
+                "pass": False,
+                "reason": f"LLM Judge 调用失败：{e}",
+                "judge_type": "llm",
+                "has_reference": True,
             }
 
     def _judge_capability(self, response: str, case: dict) -> dict[str, Any]:
@@ -225,11 +296,12 @@ class LLMJudge:
   "pass": true/false,
   "reason": "评分依据（2-3句话，指出具体满足或不满足了哪些条件）",
   "improvement": "如果分数 < 5，说明如何改进才能得满分",
-  "completion_rate": 0.0到1.0之间的小数（✓条件中满足了几条 / ✓条件总数）
+  "completion_rate": 0.0到1.0之间的小数（✓条件中满足了几条 / ✓条件总数）,
+  "criteria_check": "逐条核查结果，每条一行：✅ [已满足的✓条件] / ❌ [未满足的✓条件] / 🚫 [触发的✗条件]，未触发的✗条件不用列出"
 }}"""
 
         try:
-            raw = _chat(system, user, max_tokens=768)
+            raw = _chat(system, user, max_tokens=900)
             result = _parse_judge_json(raw)
             result["judge_type"] = "llm"
             result["judge_model"] = JUDGE_MODEL
